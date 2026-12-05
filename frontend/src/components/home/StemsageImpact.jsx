@@ -46,7 +46,6 @@ const impactStats = [
         icon: SchoolIcon,
         stat: "20+",
         label: "Schools Empowered",
-        desc: "STEM Labs, Workshops and Yearlong Programs",
         color: "text-red-600",
         bg: "bg-red-50",
         border: "border-red-100",
@@ -56,7 +55,6 @@ const impactStats = [
         icon: StudentsIcon,
         stat: "50,000+",
         label: "Students Trained",
-        desc: "From Grade 3 to Engineering Students",
         color: "text-red-600",
         bg: "bg-red-50",
         border: "border-red-100",
@@ -66,7 +64,6 @@ const impactStats = [
         icon: TeachersIcon,
         stat: "200+",
         label: "Teachers Trained",
-        desc: "STEM and Technology Capacity Building Programs",
         color: "text-slate-700",
         bg: "bg-slate-50",
         border: "border-slate-100",
@@ -76,7 +73,6 @@ const impactStats = [
         icon: WorkshopIcon,
         stat: "30+",
         label: "Workshops Conducted",
-        desc: "Bootcamps at Schools, Colleges and Institutions",
         color: "text-slate-700",
         bg: "bg-slate-50",
         border: "border-slate-100",
@@ -86,7 +82,6 @@ const impactStats = [
         icon: CitiesIcon,
         stat: "10+",
         label: "Cities Covered",
-        desc: "Growing presence across the nation",
         color: "text-red-600",
         bg: "bg-red-50",
         border: "border-red-100",
@@ -115,17 +110,17 @@ function StemsageImpact() {
                             </h2>
                         </div>
 
-                        {/* Stats Grid — 3 columns, 2 rows */}
-                        <div className="grid grid-cols-3 gap-3">
+                        {/* Stats Grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             {impactStats.map((item) => {
                                 const IconComponent = item.icon;
                                 return (
                                     <div
                                         key={item.id}
-                                        className={`group flex flex-row items-start gap-3 p-3 rounded-2xl border ${item.bg} ${item.border} transition-all duration-300 hover:-translate-y-1 hover:shadow-md`}
+                                        className={`group flex flex-row items-center gap-3 p-3.5 rounded-2xl border ${item.bg} ${item.border} transition-all duration-300 hover:-translate-y-1 hover:shadow-md h-full`}
                                     >
                                         {/* Icon — left side */}
-                                        <span className={`inline-flex items-center justify-center shrink-0 w-9 h-9 rounded-xl ${item.bg} border ${item.border} ${item.color} mt-0.5`}>
+                                        <span className={`inline-flex items-center justify-center shrink-0 w-9 h-9 rounded-xl ${item.bg} border ${item.border} ${item.color}`}>
                                             <IconComponent />
                                         </span>
                                         {/* Text — right side */}
@@ -135,9 +130,6 @@ function StemsageImpact() {
                                             </span>
                                             <span className="text-xs font-bold text-slate-800 leading-snug">
                                                 {item.label}
-                                            </span>
-                                            <span className="text-[11px] text-slate-400 leading-relaxed">
-                                                {item.desc}
                                             </span>
                                         </div>
                                     </div>
