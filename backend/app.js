@@ -8,6 +8,7 @@ const { publicRouter: contactRoutes, adminRouter: contactAdminRoutes } = require
 const authRoutes = require('./src/routes/auth.routes');
 const userRoutes = require('./src/routes/user.routes');
 const { publicRouter: blogRoutes, adminRouter: blogAdminRoutes } = require('./src/routes/blog.routes');
+const { publicRouter: orderRoutes, adminRouter: orderAdminRoutes } = require('./src/routes/order.routes');
 
 // New content routes
 const Product = require('./src/models/Product');
@@ -106,6 +107,10 @@ app.use('/api/admin/contact', contactAdminRoutes);
 
 // Image upload route for admin forms
 app.use('/api/admin/upload-image', uploadImageRouter);
+
+// Order routes
+app.use('/api/orders', orderRoutes);
+app.use('/api/admin/orders', orderAdminRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

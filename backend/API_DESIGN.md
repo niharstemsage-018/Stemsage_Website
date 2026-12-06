@@ -515,44 +515,101 @@ Derived from frontend code (`frontend/src/data/products.js`, `frontend/src/pages
 - **Access Level**: `ADMIN`
 
 #### `POST /api/orders`
-- **Purpose**: Place an order for cart items.
-- **Access Level**: `AUTHENTICATED`
+- **Purpose**: Place an order for a single product.
+- **Access Level**: `PUBLIC` (rate limited to 10 per hour per IP)
 - **Request Body**:
   ```json
   {
-    "items": [
-      { "productId": "66f825000000000000000001", "quantity": 2 },
-      { "productId": "66f825000000000000000003", "quantity": 1 }
-    ],
+    "productId": "66f825000000000000000001",
+    "quantity": 2,
+    "customer": {
+      "name": "John Doe",
+      "email": "john@example.com",
+      "phone": "9876543210"
+    },
     "shippingAddress": {
-      "street": "123 Innovation Way",
+      "line1": "123 Innovation Way",
+      "line2": "Apt 4B",
       "city": "Pune",
       "state": "Maharashtra",
-      "pincode": "411001"
-    }
+      "pincode": "411001",
+      "country": "India"
+    },
+    "notes": "Deliver during evening hours"
   }
   ```
+- **Validation Rules**:
+  - `productId`: Required, must be a valid MongoDB ObjectId of an active product
+  - `quantity`: Required, integer between 1 and 20
+  - `customer.name`: Required, max 100 characters
+  - `customer.email`: Required, valid email format
+  - `customer.phone`: Required, valid 10-digit Indian phone number
+  - `shippingAddress.line1`: Required, max 200 characters
+  - `shippingAddress.city`: Required, max 100 characters
+  - `shippingAddress.state`: Required, max 100 characters
+  - `shippingAddress.pincode`: Required, 6-digit Indian pincode
+  - `shippingAddress.country`: Defaults to "India"
+  - `notes`: Optional, max 500 characters
 - **Response (`201 Created`)**:
   ```json
   {
     "success": true,
-    "message": "Order created successfully",
+    "message": "Order created successfully.",
     "data": {
-      "orderId": "66f825990000000000000001",
-      "totalAmount": 4997,
-      "status": "PENDING",
-      "createdAt": "2026-09-29T11:00:00.000Z"
+      "orderNumber": "SS-20261205-AB12"
     }
   }
   ```
+- **Possible Errors**: `400` (Validation failed, product inactive, product has no price), `429` (Rate limit exceeded), `500`
 
-#### `GET /api/orders/my-orders`
-- **Purpose**: Get current user's order history.
-- **Access Level**: `AUTHENTICATED`
-
-#### `GET /api/orders` | `PATCH /api/orders/:id/status`
-- **Purpose**: Admin list all customer orders and update status (`PENDING`, `PROCESSING`, `SHIPPED`, `DELIVERED`, `CANCELLED`).
+#### `GET /api/admin/orders`
+- **Purpose**: Get all orders (newest first).
 - **Access Level**: `ADMIN`
+- **Response (`200 OK`)**:
+  ```json
+  {
+    "success": true,
+    "count": 2,
+    "data": [
+      {
+        "_id": "66f825990000000000000001",
+        "orderNumber": "SS-20261205-AB12",
+        "product": "66f825000000000000000001",
+        "productTitle": "Arduino Starter Kit",
+        "unitPrice": 1499,
+        "quantity": 2,
+        "totalAmount": 2998,
+        "customer": { "name": "John Doe", "email": "john@example.com", "phone": "9876543210" },
+        "shippingAddress": { "line1": "123 Innovation Way", "city": "Pune", "state": "Maharashtra", "pincode": "411001", "country": "India" },
+        "status": "new",
+        "paymentStatus": "pending",
+        "createdAt": "2026-12-05T10:00:00.000Z",
+        "updatedAt": "2026-12-05T10:00:00.000Z"
+      }
+    ]
+  }
+  ```
+
+#### `GET /api/admin/orders/:id`
+- **Purpose**: Get single order by ID.
+- **Access Level**: `ADMIN`
+- **Response (`200 OK`)**: Order object with populated product details.
+
+#### `PUT /api/admin/orders/:id`
+- **Purpose**: Update order status and/or payment status.
+- **Access Level**: `ADMIN`
+- **Request Body**:
+  ```json
+  { "status": "paid", "paymentStatus": "paid" }
+  ```
+- **Valid Status Values**: `new`, `confirmed`, `paid`, `shipped`, `delivered`, `cancelled`
+- **Valid Payment Status Values**: `pending`, `paid`, `failed`
+- **Response (`200 OK`)**: Updated order object.
+
+#### `DELETE /api/admin/orders/:id`
+- **Purpose**: Delete an order.
+- **Access Level**: `ADMIN`
+- **Response (`200 OK`)**: `{ "success": true, "message": "Order deleted successfully." }`
 
 ---
 
