@@ -6,8 +6,8 @@ import {
     ShoppingCart,
     MessageCircle,
     Star,
-    Zap,
     Cpu,
+    Zap,
     FlaskConical,
     Wrench,
     GraduationCap,
@@ -15,65 +15,21 @@ import {
 import ViewAllButton from "../common/ViewAllButton";
 import { getHomeProducts } from "../../services/productService";
 import { fallbackProducts } from "../../constants/fallbackProducts";
+import { mapApiProduct } from "../../utils/productHelpers";
 
-/* -----------------------------------------------------------------------
-   Price formatting helper - strip ₹ if present, then format with Indian grouping
------------------------------------------------------------------------- */
-export function formatPrice(price) {
-    if (!price || price === "Enquire for Price") return "Enquire for Price";
-    const num = Number(String(price).replace(/[₹,\s]/g, ""));
-    if (isNaN(num)) return "Enquire for Price";
-    return `₹${num.toLocaleString("en-IN")}`;
-}
-
-/* Map API product to component shape */
-export function mapApiProduct(apiProduct, index) {
-    const iconMap = {
-        Electronics: Cpu,
-        Robotics: Wrench,
-        IoT: Zap,
-        "3D Printing": FlaskConical,
-        Components: Cpu,
-        Kits: GraduationCap,
-        STEM: FlaskConical,
-        Programming: Cpu,
-        AI: Zap,
-    };
-
-    // Get raw price without ₹ prefix
-    const rawPrice = apiProduct.price;
-
-    return {
-        id: String(apiProduct._id || index),
-        badge: apiProduct.category || "Product",
-        icon: iconMap[apiProduct.category] || Cpu,
-        title: apiProduct.title || "Product",
-        subtitle: apiProduct.description?.substring(0, 60) || "STEM Product",
-        features: Array.isArray(apiProduct.features) && apiProduct.features.length > 0
-            ? apiProduct.features.slice(0, 4)
-            : [
-                "High-quality components",
-                "Comprehensive guides",
-                "Hands-on learning",
-            ],
-        price: formatPrice(rawPrice),
-        priceType: apiProduct.price ? "fixed" : "enquire",
-        tags: Array.isArray(apiProduct.tags) && apiProduct.tags.length > 0
-            ? apiProduct.tags.slice(0, 6)
-            : [apiProduct.category].filter(Boolean),
-        cta: apiProduct.price ? "Buy Now" : "Enquire Now",
-        ctaType: apiProduct.price ? "buy" : "enquire",
-        ctaLink: apiProduct.price ? "/store" : "/contact",
-        featured: apiProduct.isFeatured || apiProduct.showOnHome || false,
-        image: apiProduct.image,
-    };
-}
+const ICON_COMPONENTS = {
+    Cpu,
+    Zap,
+    FlaskConical,
+    Wrench,
+    GraduationCap,
+};
 
 /* ============================================================
    PRODUCT CARD
    ============================================================ */
 export function ProductCard({ product, isFirstFeatured = false }) {
-    const Icon = product.icon || Cpu;
+    const Icon = ICON_COMPONENTS[product.iconName] || Cpu;
     const showBadge = !!(product.featured && isFirstFeatured);
     const features = Array.isArray(product.features) ? product.features : [];
     const tags = Array.isArray(product.tags) ? product.tags : [];
