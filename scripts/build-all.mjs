@@ -1,8 +1,4 @@
 import { cpSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const adminDist = resolve('admin/dist');
-const targetDir = resolve('frontend/dist/admin');
-
-cpSync(adminDist, targetDir, { recursive: true, force: true });
-console.log(`Copied ${adminDist} -> ${targetDir}`);
+// Admin is now built and deployed as a separate site; do not merge it into frontend dist.
