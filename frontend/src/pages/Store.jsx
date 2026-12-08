@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Footer from "../components/common/Footer";
-import { ProductCard, mapApiProduct } from "../components/home/OurProducts";
+import { ProductCard } from "../components/home/OurProducts";
+import { mapApiProduct } from "../utils/productHelpers";
 import { getProducts } from "../services/productService";
 import { fallbackProducts } from "../constants/fallbackProducts";
 
